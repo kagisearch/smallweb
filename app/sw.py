@@ -3,6 +3,7 @@ import functools
 import hashlib
 import json
 import logging
+import math
 import os
 import random
 import re
@@ -372,14 +373,6 @@ def _get_seen(req):
     """Read seen hashes from cookie as a set."""
     raw = req.cookies.get(SEEN_COOKIE, "")
     return set(raw.split(",")) if raw else set()
-
-
-def _pick_unseen(cache, seen):
-    """Pick random entry not in seen set. Falls back to random.choice if all seen."""
-    candidates = [e for e in cache if _hash_url(e.link) not in seen]
-    if not candidates:
-        candidates = cache
-    return random.choice(candidates)
 
 
 def _is_prefetch():
@@ -1193,24 +1186,65 @@ def _apply_cat_filters(cache, current_cat, excluded_cats):
     return cache
 
 
-def _liked_pool(search_query, current_cat, excluded_cats):
-    """Liked posts narrowed by the same filters as the main pool.
+LIKED_SLOT_CHANCE = 0.09
+SAME_CAT_CHANCE = 0.6
 
-    _pick_next_entry draws its occasional surprise post from here, so the
-    surprise cannot land outside an active search or category.
+
+def _domain_key(link):
+    """Host without a leading www., so both spellings count as one blog."""
+    host = (urlparse(link).hostname or "").lower()
+    return host[4:] if host.startswith("www.") else host
+
+
+def _entry_cats(entry):
+    """An entry's categories; untagged posts count as uncategorized."""
+    return entry.categories or ["uncategorized"]
+
+
+def _pick_by_domain(candidates):
+    """Pick a domain uniformly, then a post within it uniformly."""
+    by_domain = {}
+    for entry in candidates:
+        by_domain.setdefault(_domain_key(entry.link), []).append(entry)
+    return random.choice(random.choice(list(by_domain.values())))
+
+
+def _pick_category(candidates, skip_cats):
+    """Pick a category outside `skip_cats`, weighted by sqrt(posts in it).
+
+    Returns None when no candidate has a category outside `skip_cats`.
     """
-    pool = _apply_search_filter(urls_liked_cache, search_query)
-    return _apply_cat_filters(pool, current_cat, excluded_cats)
+    counts = {}
+    for entry in candidates:
+        for slug in _entry_cats(entry):
+            if slug not in skip_cats:
+                counts[slug] = counts.get(slug, 0) + 1
+    if not counts:
+        return None
+    slugs = list(counts)
+    weights = [math.sqrt(counts[slug]) for slug in slugs]
+    return random.choices(slugs, weights=weights)[0]
 
 
-def _pick_next_entry(
-    cache, url, seen, post_cats, current_cat, current_mode, liked_pool=()
-):
+def _pick_liked(candidates):
+    """Pick a liked candidate, weighted by sqrt(reactions). None if there is none."""
+    liked = []
+    weights = []
+    for entry in candidates:
+        total = sum(likes_dict.get(entry.link, {}).values())
+        if total > 0:
+            liked.append(entry)
+            weights.append(math.sqrt(total))
+    if not liked:
+        return None
+    return random.choices(liked, weights=weights)[0]
+
+
+def _pick_next_entry(cache, url, seen, post_cats, current_cat, current_mode):
     """Pick the post that follows `url`, or None when there is nothing to show.
 
-    `liked_pool` is the already-filtered set the 7% surprise post is drawn from,
-    in blogs mode only. It defaults to empty so a caller that omits it cannot
-    leak an unfiltered post into a filtered pool.
+    An empty `url` means there is no current post (first page load,
+    /api/random); `post_cats` is then empty too.
     """
     if not cache:
         return None
@@ -1236,26 +1270,28 @@ def _pick_next_entry(
     next_candidates = [e for e in next_pool if _hash_url(e.link) not in seen_plus]
     if not next_candidates:
         next_candidates = next_pool
-    # 7% chance next post comes from the liked pool (unseen). Blogs only: the
-    # liked pool is blog posts, so surfacing one while browsing Comics or Videos
-    # drops the reader out of the mode they chose.
-    if current_mode == 0 and liked_pool and random.random() < 0.07:
-        liked_unseen = [
-            e for e in liked_pool
-            if _hash_url(e.link) not in seen_plus
-            and _url_key(e.link) != current_key
-        ]
-        if liked_unseen:
-            return random.choice(liked_unseen)
-    # 60% chance to stay in the same category when browsing all
-    if not current_cat and post_cats and random.random() < 0.6:
+    # Liked slot, blogs only. It draws from the candidates, so it stays inside
+    # whatever search, category and mode produced `cache`.
+    if current_mode == 0 and random.random() < LIKED_SLOT_CHANCE:
+        liked = _pick_liked(next_candidates)
+        if liked:
+            return liked
+    if current_cat:
+        return _pick_by_domain(next_candidates)
+    # Browsing all: usually stay in the current post's categories.
+    if post_cats and random.random() < SAME_CAT_CHANCE:
         same_cat = [
             e for e in next_candidates
             if any(c in e.categories for c in post_cats)
         ]
         if same_cat:
-            next_candidates = same_cat
-    return random.choice(next_candidates)
+            return _pick_by_domain(same_cat)
+    # Otherwise move to another category, or to any category when the
+    # current post's are the only ones left.
+    cat = _pick_category(next_candidates, set(post_cats))
+    if cat is None:
+        cat = _pick_category(next_candidates, set())
+    return _pick_by_domain([e for e in next_candidates if cat in _entry_cats(e)])
 
 
 @app.route("/")
@@ -1335,7 +1371,9 @@ def index():
                 # Recent mode: pick the first (newest) entry
                 chosen = cache[0]
             else:
-                chosen = _pick_unseen(cache, seen)
+                chosen = _pick_next_entry(
+                    cache, "", seen, [], current_cat, current_mode
+                )
             url, title, author, post_cats = (
                 chosen.link,
                 chosen.title,
@@ -1376,7 +1414,6 @@ def index():
         post_cats,
         current_cat,
         current_mode,
-        _liked_pool(search_query, current_cat, excluded_cats),
     )
     if next_entry:
         next_params = request.args.to_dict(flat=True)
@@ -1951,37 +1988,35 @@ def liked():
 @app.route("/api/random")
 @app.route(f"{prefix}/api/random")
 def api_random():
+    # Mode ids match _select_mode_cache.
     if "yt" in request.args:
-        cache = urls_yt_cache
+        cache, current_mode = urls_yt_cache, 1
     # `?app` is kept as a legacy alias for older native-app builds.
     elif "liked" in request.args or "app" in request.args:
-        cache = urls_liked_cache
+        cache, current_mode = urls_liked_cache, 2
     elif "gh" in request.args:
-        cache = urls_gh_cache
+        cache, current_mode = urls_gh_cache, 3
     elif "comic" in request.args:
-        cache = urls_comic_cache
+        cache, current_mode = urls_comic_cache, 4
     else:
-        cache = urls_cache
+        cache, current_mode = urls_cache, 0
 
-    # Category filtering (blog mode only)
-    cat = request.args.get("cat", "")
-    if cat and cat in CATEGORIES and cache is urls_cache:
-        if cat == "uncategorized":
-            cache = [e for e in cache if not e.categories or "uncategorized" in e.categories]
-        else:
-            cache = [e for e in cache if cat in e.categories]
-
-    # Hidden topics (blog mode, no topic chosen), mirroring the web's
-    # sw_excluded_cats cookie: ?exclude_cats=ai,web
-    excluded_cats = _parse_excluded_cats(request.args.get("exclude_cats", ""))
-    if excluded_cats and cat not in CATEGORIES and cache is urls_cache:
-        cache = _drop_excluded_cats(cache, excluded_cats)
+    # A chosen topic and hidden topics are blog-mode only. Hidden topics mirror
+    # the web's sw_excluded_cats cookie: ?exclude_cats=ai,web
+    current_cat = ""
+    excluded_cats = set()
+    if cache is urls_cache:
+        cat = request.args.get("cat", "")
+        current_cat = cat if cat in CATEGORIES else ""
+        excluded_cats = _parse_excluded_cats(request.args.get("exclude_cats", ""))
+    # Same filter as the web, so spam is dropped in every mode.
+    cache = _apply_cat_filters(cache, current_cat, excluded_cats)
 
     if not cache:
         return jsonify({"error": "no posts available"}), 404
 
     seen = _get_seen(request)
-    entry = _pick_unseen(cache, seen)
+    entry = _pick_next_entry(cache, "", seen, [], current_cat, current_mode)
     domain = get_registered_domain(entry.link)
     domain = re.sub(r"^(www\.)?", "", domain)
     likes_total = sum(likes_dict.get(entry.link, OrderedDict()).values())
@@ -2137,7 +2172,6 @@ def api_deck():
     cache = _apply_cat_filters(cache, current_cat, excluded_cats)
     if not cache:
         return jsonify({"error": "no posts available"}), 404
-    liked_pool = _liked_pool(search_query, current_cat, excluded_cats)
 
     try:
         count = int(request.args.get("count", 3))
@@ -2203,12 +2237,6 @@ def api_deck():
         ]
         if not remaining:
             break
-        remaining_keys = {_url_key(candidate.link) for candidate in remaining}
-        remaining_liked = [
-            candidate
-            for candidate in liked_pool
-            if _url_key(candidate.link) in remaining_keys
-        ]
         entry = _pick_next_entry(
             remaining,
             cur_url,
@@ -2216,7 +2244,6 @@ def api_deck():
             cur_cats,
             current_cat,
             current_mode,
-            remaining_liked,
         )
         if entry is None:
             break
@@ -2277,7 +2304,6 @@ def api_like_target():
         sim.categories,
         current_cat,
         current_mode,
-        _liked_pool(search_query, current_cat, excluded_cats),
     )
     next_link = None
     if nxt:

@@ -1,5 +1,6 @@
 """Tests for the prefetch deck: next-post selection and the /api/deck payload."""
 import json
+import re
 from urllib.parse import parse_qs, urlparse
 
 import flask
@@ -435,78 +436,299 @@ def test_deck_page_url_round_trips_search(client, app_module):
     assert "search=rust" in post["page_url"]
 
 
-# --- liked-pool injection ------------------------------------------------------
+# --- weighted pick -------------------------------------------------------------
 
-# _pick_next_entry has a 7% chance of returning a post from the liked pool. That
-# branch used to ignore its `cache` argument, so the surprise post escaped any
-# active search or category filter.
+# Outside the liked slot a pick is category -> domain -> post, so neither a
+# prolific blog nor a crowded category takes more than its share of Next clicks.
 
-KNITTING = "https://liked.example/9"
+def _force_roll(monkeypatch, app_module, value):
+    """Pin random.random(), which decides the liked slot and the same-category stay.
+
+    random.choice and random.choices draw from the generator directly, so the
+    picks themselves stay random.
+    """
+    monkeypatch.setattr(app_module.random, "random", lambda: value)
 
 
-def _liked(app_module, *entries):
-    app_module.urls_liked_cache = list(entries)
-    return app_module.urls_liked_cache
+LIKED_ROLL = 0.0   # takes the liked slot
+STAY_ROLL = 0.5    # skips the liked slot, stays in the current category
+LEAVE_ROLL = 0.99  # skips the liked slot, leaves the current category
 
 
-def test_liked_injection_respects_search(app_module):
-    _searchable(app_module)
-    _liked(app_module, entry(KNITTING, "Knitting patterns", ["food"]))
-    pool = app_module._apply_search_filter(app_module.urls_cache, "rust")
-    allowed = {e.link for e in pool}
-    liked = app_module._liked_pool("rust", "", set())
-    for _ in range(500):
+def _share(app_module, cache, link, post_cats=(), cat="", draws=2000):
+    hits = sum(
+        app_module._pick_next_entry(
+            cache, "https://cur.example/0", set(), list(post_cats), cat, 0
+        ).link == link
+        for _ in range(draws)
+    )
+    return hits / draws
+
+
+def _one_big_domain():
+    """Twenty posts on one blog (with and without www), one post on another."""
+    big = [
+        entry(f"https://{'www.' if i % 2 else ''}big.example/{i}", cats=["tech"])
+        for i in range(20)
+    ]
+    return big + [entry("https://small.example/1", cats=["tech"])]
+
+
+def test_pick_weights_domains_equally_within_a_chosen_category(app_module):
+    share = _share(app_module, _one_big_domain(), "https://small.example/1", cat="tech")
+    assert 0.4 < share < 0.6, f"single-post domain got {share:.0%} of picks"
+
+
+def test_pick_weights_domains_equally_when_browsing_all(app_module):
+    share = _share(
+        app_module, _one_big_domain(), "https://small.example/1", post_cats=["tech"]
+    )
+    assert 0.4 < share < 0.6, f"single-post domain got {share:.0%} of picks"
+
+
+def test_pick_weights_categories_by_sqrt_of_size(app_module):
+    cache = [entry(f"https://life{i}.example/1", cats=["life"]) for i in range(16)]
+    cache.append(entry("https://sports.example/1", cats=["sports"]))
+    # sqrt(1) / (sqrt(16) + sqrt(1)) = 20%. Per-post would be 6%, per-category 50%.
+    share = _share(app_module, cache, "https://sports.example/1")
+    assert 0.15 < share < 0.25, f"one-post category got {share:.0%} of picks"
+
+
+def _life_and_sports():
+    life = [entry(f"https://life{i}.example/1", cats=["life"]) for i in range(16)]
+    sports = [entry(f"https://sports{i}.example/1", cats=["sports"]) for i in range(4)]
+    return life, sports
+
+
+def test_pick_leaving_a_category_never_lands_back_in_it(app_module, monkeypatch):
+    life, sports = _life_and_sports()
+    _force_roll(monkeypatch, app_module, LEAVE_ROLL)
+    for _ in range(200):
         nxt = app_module._pick_next_entry(
-            pool, "https://r.example/1", set(), [], "", 0, liked
+            life + sports, life[0].link, set(), ["life"], "", 0
         )
-        assert nxt.link in allowed, f"{nxt.link} escaped the search filter"
+        assert nxt.categories == ["sports"]
 
 
-def test_liked_injection_respects_category(app_module):
-    _searchable(app_module)
-    _liked(app_module, entry(KNITTING, "Knitting patterns", ["food"]))
-    pool = app_module._apply_cat_filters(app_module.urls_cache, "tech", set())
-    allowed = {e.link for e in pool}
-    liked = app_module._liked_pool("", "tech", set())
-    for _ in range(500):
+def test_pick_staying_in_a_category_stays(app_module, monkeypatch):
+    life, sports = _life_and_sports()
+    _force_roll(monkeypatch, app_module, STAY_ROLL)
+    for _ in range(200):
         nxt = app_module._pick_next_entry(
-            pool, "https://r.example/1", set(), [], "tech", 0, liked
+            life + sports, life[0].link, set(), ["life"], "", 0
         )
-        assert nxt.link in allowed, f"{nxt.link} escaped the category filter"
+        assert nxt.categories == ["life"] and nxt.link != life[0].link
 
 
-def test_liked_injection_still_fires_without_filters(app_module):
-    """Guard against 'fixing' the leak by deleting the feature outright."""
+def test_pick_leaving_falls_back_when_every_other_category_is_seen(
+    app_module, monkeypatch
+):
+    life, sports = _life_and_sports()
+    seen = {app_module._hash_url(e.link) for e in sports}
+    _force_roll(monkeypatch, app_module, LEAVE_ROLL)
+    for _ in range(50):
+        nxt = app_module._pick_next_entry(
+            life + sports, life[0].link, seen, ["life"], "", 0
+        )
+        assert nxt.categories == ["life"] and nxt.link != life[0].link
+
+
+def test_pick_recycles_without_repeating_current_when_all_seen(
+    app_module, monkeypatch
+):
+    life, sports = _life_and_sports()
+    cache = life + sports
+    seen = {app_module._hash_url(e.link) for e in cache}
+    for roll in (LIKED_ROLL, STAY_ROLL, LEAVE_ROLL):
+        _force_roll(monkeypatch, app_module, roll)
+        for _ in range(50):
+            nxt = app_module._pick_next_entry(
+                cache, life[0].link, seen, ["life"], "", 0
+            )
+            assert nxt is not None and nxt.link != life[0].link
+
+
+def test_pick_reaches_untagged_posts(app_module, monkeypatch):
     cache = app_module.urls_cache
-    _liked(app_module, entry(KNITTING, "A liked post"))
-    liked = app_module._liked_pool("", "", set())
-    assert liked, "liked pool was empty before the injection test"
-    for _ in range(300):
-        nxt = app_module._pick_next_entry(
-            cache, cache[0].link, set(), [], "", 0, liked
-        )
-        if nxt.link == KNITTING:
-            return
-    raise AssertionError("liked-pool injection never fired in 300 picks")
+    _force_roll(monkeypatch, app_module, LEAVE_ROLL)
+    links = {
+        app_module._pick_next_entry(cache, cache[0].link, set(), ["tech"], "", 0).link
+        for _ in range(300)
+    }
+    assert "https://e.example/5" in links
 
 
-def test_deck_search_never_queues_liked_posts_outside_results(client, app_module):
+# --- liked slot -----------------------------------------------------------------
+
+# In blogs mode 9% of picks come from the liked posts among the candidates,
+# weighted by sqrt(reactions). Drawing from the candidates is what keeps the
+# slot inside the active search, category and mode.
+
+A, B, C = "https://a.example/1", "https://b.example/2", "https://c.example/3"
+
+
+def _next_links(app_module, seen=frozenset(), mode=0, draws=200):
+    cache = app_module.urls_cache
+    return [
+        app_module._pick_next_entry(cache, A, set(seen), [], "", mode).link
+        for _ in range(draws)
+    ]
+
+
+def test_liked_slot_fires_below_nine_percent(app_module, monkeypatch):
+    app_module.likes_dict = {B: {"👍": 3}}
+    _force_roll(monkeypatch, app_module, 0.089)
+    assert set(_next_links(app_module)) == {B}
+
+
+def test_liked_slot_does_not_fire_above_nine_percent(app_module, monkeypatch):
+    app_module.likes_dict = {B: {"👍": 3}}
+    _force_roll(monkeypatch, app_module, 0.091)
+    assert set(_next_links(app_module)) - {B}, "every pick came from the liked slot"
+
+
+def test_liked_slot_weights_by_sqrt_of_reactions(app_module, monkeypatch):
+    app_module.likes_dict = {B: {"👍": 1}, C: {"👍": 60, "🔥": 40}}
+    _force_roll(monkeypatch, app_module, LIKED_ROLL)
+    links = _next_links(app_module, draws=2200)
+    assert set(links) == {B, C}
+    ratio = links.count(C) / links.count(B)
+    # sqrt(100) / sqrt(1) = 10. Unweighted would be 1, linear would be 100.
+    assert 6 < ratio < 16, f"100-like post drawn {ratio:.1f}x as often as 1-like post"
+
+
+def test_liked_slot_skips_seen_posts(app_module, monkeypatch):
+    app_module.likes_dict = {B: {"👍": 3}}
+    _force_roll(monkeypatch, app_module, LIKED_ROLL)
+    links = _next_links(app_module, seen={app_module._hash_url(B)})
+    assert B not in links
+
+
+def test_liked_slot_ignores_posts_whose_reactions_dropped_to_zero(
+    app_module, monkeypatch
+):
+    app_module.likes_dict = {B: {"👍": 0}}
+    _force_roll(monkeypatch, app_module, LIKED_ROLL)
+    assert set(_next_links(app_module)) - {B}
+
+
+def test_liked_slot_is_blogs_only(app_module, monkeypatch):
+    app_module.likes_dict = {B: {"👍": 3}}
+    _force_roll(monkeypatch, app_module, LIKED_ROLL)
+    # Mode 5 (flagged) over the same posts: no slot, so B does not win every pick.
+    assert set(_next_links(app_module, mode=5)) - {B}
+
+
+def _next_button_href(body):
+    match = re.search(r'<a href="([^"]+)" class="stumble-link btn next-button"', body)
+    assert match, "page rendered no Next button"
+    return match.group(1)
+
+
+def test_index_next_link_never_leaves_blogs_for_a_liked_video(
+    client, app_module, monkeypatch
+):
+    video = entry("https://www.youtube.com/watch?v=abc123", "A liked video")
+    app_module.urls_yt_cache = [video]
+    app_module.urls_liked_cache = [video]
+    app_module.likes_dict = {video.link: {"👍": 5}}
+    _force_roll(monkeypatch, app_module, LIKED_ROLL)
+    res = client.get(f"/?url={A}")
+    assert "youtube" not in _next_button_href(res.get_data(as_text=True))
+
+
+def test_like_target_next_link_never_leaves_blogs_for_a_liked_video(
+    client, app_module, monkeypatch
+):
+    for name in ("_emb_matrix", "_emb_urls", "_emb_url_to_idx"):
+        monkeypatch.setattr(app_module, name, getattr(app_module, name))
+    app_module._build_embedding_matrix(
+        {e.link: [1.0, 0.0] for e in app_module.urls_cache}
+    )
+    video = entry("https://www.youtube.com/watch?v=abc123", "A liked video")
+    app_module.urls_yt_cache = [video]
+    app_module.urls_liked_cache = [video]
+    app_module.likes_dict = {video.link: {"👍": 5}}
+    _force_roll(monkeypatch, app_module, LIKED_ROLL)
+    res = client.get(f"/api/like-target?url={A}")
+    post = res.get_json()["post"]
+    assert post is not None, "no similar post was resolved"
+    assert post["next_link"] and "youtube" not in post["next_link"]
+
+
+def test_deck_search_never_queues_liked_posts_outside_results(
+    client, app_module, monkeypatch
+):
     _searchable(app_module)
-    _liked(app_module, entry(KNITTING, "Knitting patterns", ["food"]))
-    for _ in range(50):
-        res = client.get("/api/deck?search=rust&count=3&url=https://r.example/1")
-        for post in res.get_json()["posts"]:
-            assert "liked.example" not in post["url"]
+    app_module.likes_dict = {"https://k.example/1": {"👍": 5}}
+    _force_roll(monkeypatch, app_module, LIKED_ROLL)
+    res = client.get("/api/deck?search=rust&count=3&url=https://r.example/1")
+    links = [post["url"] for post in res.get_json()["posts"]]
+    assert set(links) == {"https://r.example/2", "https://r.example/3"}
 
 
-def test_index_next_link_never_leaves_search_results(client, app_module):
+def test_index_next_link_never_leaves_search_results(client, app_module, monkeypatch):
     _searchable(app_module)
-    _liked(app_module, entry(KNITTING, "Knitting patterns", ["food"]))
-    for _ in range(50):
-        res = client.get(
-            "/?search=rust&url=https://r.example/1", follow_redirects=True
-        )
-        assert "liked.example" not in res.get_data(as_text=True)
+    app_module.likes_dict = {"https://k.example/1": {"👍": 5}}
+    _force_roll(monkeypatch, app_module, LIKED_ROLL)
+    res = client.get("/?search=rust&url=https://r.example/1")
+    assert "r.example" in _next_button_href(res.get_data(as_text=True))
+
+
+def test_deck_cat_never_queues_liked_posts_outside_category(
+    client, app_module, monkeypatch
+):
+    app_module.likes_dict = {C: {"👍": 5}}
+    _force_roll(monkeypatch, app_module, LIKED_ROLL)
+    res = client.get(f"/api/deck?cat=tech&count=3&url={A}")
+    assert [post["url"] for post in res.get_json()["posts"]] == [B]
+
+
+# --- entry points share the picker ----------------------------------------------
+
+# The first page load and /api/random have no current post, but they weight the
+# pool the same way Next does.
+
+def test_api_random_weights_domains_equally(client, app_module):
+    app_module.urls_cache = _one_big_domain()
+    hits = 0
+    for _ in range(400):
+        client.delete_cookie("seen", domain="localhost")
+        hits += client.get("/api/random").get_json()["url"] == "https://small.example/1"
+    assert 0.35 < hits / 400 < 0.65, f"single-post domain got {hits / 400:.0%}"
+
+
+def test_api_random_takes_the_liked_slot(client, app_module, monkeypatch):
+    app_module.likes_dict = {B: {"👍": 3}}
+    _force_roll(monkeypatch, app_module, LIKED_ROLL)
+    assert _random_links(client, "") == {B}
+
+
+def test_api_random_liked_slot_is_blogs_only(client, app_module, monkeypatch):
+    app_module.likes_dict = {"https://comic.example/1": {"👍": 3}}
+    _force_roll(monkeypatch, app_module, LIKED_ROLL)
+    assert _random_links(client, "comic") == {
+        "https://comic.example/1",
+        "https://comic.example/2",
+    }
+
+
+def test_first_load_weights_domains_equally(client, app_module):
+    app_module.urls_cache = _one_big_domain()
+    hits = 0
+    for _ in range(400):
+        client.delete_cookie("seen", domain="localhost")
+        location = client.get("/").headers["Location"]
+        hits += "small.example" in location
+    assert 0.35 < hits / 400 < 0.65, f"single-post domain got {hits / 400:.0%}"
+
+
+def test_first_load_takes_the_liked_slot(client, app_module, monkeypatch):
+    app_module.likes_dict = {B: {"👍": 3}}
+    _force_roll(monkeypatch, app_module, LIKED_ROLL)
+    for _ in range(20):
+        client.delete_cookie("seen", domain="localhost")
+        assert "b.example" in client.get("/").headers["Location"]
 
 
 # --- non-embeddable domains ----------------------------------------------------
@@ -616,6 +838,42 @@ def test_api_random_chosen_cat_overrides_excluded_cats(client):
 def test_api_random_excluded_cats_only_apply_to_blogs(client):
     links = _random_links(client, "comic&exclude_cats=uncategorized")
     assert links == {"https://comic.example/1", "https://comic.example/2"}
+
+
+SPAM = "https://spam.example/1"
+
+
+def test_api_random_never_returns_spam(client, app_module):
+    app_module.urls_cache = [
+        entry(A, "Alpha", ["tech"]),
+        entry(SPAM, "Buy now", ["spam"]),
+        entry("https://both.example/1", "Tagged twice", ["tech", "spam"]),
+    ]
+    assert _random_links(client, "") == {A}
+    assert _random_links(client, "cat=tech") == {A}
+    assert _random_links(client, "exclude_cats=art") == {A}
+
+
+def test_api_random_never_returns_spam_in_liked_mode(client, app_module):
+    app_module.urls_liked_cache = [
+        entry(A, "Alpha", ["tech"]),
+        entry(SPAM, "Buy now", ["spam"]),
+    ]
+    assert _random_links(client, "liked") == {A}
+
+
+def test_api_random_only_spam_left_is_404(client, app_module):
+    app_module.urls_cache = [entry(SPAM, "Buy now", ["spam"])]
+    assert client.get("/api/random").status_code == 404
+
+
+def test_api_random_spam_category_can_be_asked_for(client, app_module):
+    # Same as the web: ?cat=spam is how the spam bucket gets reviewed.
+    app_module.urls_cache = [
+        entry(A, "Alpha", ["tech"]),
+        entry(SPAM, "Buy now", ["spam"]),
+    ]
+    assert _random_links(client, "cat=spam") == {SPAM}
 
 
 def test_api_random_everything_excluded_is_404(client):
