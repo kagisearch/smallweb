@@ -488,34 +488,34 @@ def test_pick_weights_domains_equally_when_browsing_all(app_module):
 
 def test_pick_weights_categories_by_sqrt_of_size(app_module):
     cache = [entry(f"https://life{i}.example/1", cats=["life"]) for i in range(16)]
-    cache.append(entry("https://music.example/1", cats=["music"]))
+    cache.append(entry("https://food.example/1", cats=["food"]))
     # sqrt(1) / (sqrt(16) + sqrt(1)) = 20%. Per-post would be 6%, per-category 50%.
-    share = _share(app_module, cache, "https://music.example/1")
+    share = _share(app_module, cache, "https://food.example/1")
     assert 0.15 < share < 0.25, f"one-post category got {share:.0%} of picks"
 
 
-def _life_and_music():
+def _life_and_food():
     life = [entry(f"https://life{i}.example/1", cats=["life"]) for i in range(16)]
-    music = [entry(f"https://music{i}.example/1", cats=["music"]) for i in range(4)]
-    return life, music
+    food = [entry(f"https://food{i}.example/1", cats=["food"]) for i in range(4)]
+    return life, food
 
 
 def test_pick_leaving_a_category_never_lands_back_in_it(app_module, monkeypatch):
-    life, music = _life_and_music()
+    life, food = _life_and_food()
     _force_roll(monkeypatch, app_module, LEAVE_ROLL)
     for _ in range(200):
         nxt = app_module._pick_next_entry(
-            life + music, life[0].link, set(), ["life"], "", 0
+            life + food, life[0].link, set(), ["life"], "", 0
         )
-        assert nxt.categories == ["music"]
+        assert nxt.categories == ["food"]
 
 
 def test_pick_staying_in_a_category_stays(app_module, monkeypatch):
-    life, music = _life_and_music()
+    life, food = _life_and_food()
     _force_roll(monkeypatch, app_module, STAY_ROLL)
     for _ in range(200):
         nxt = app_module._pick_next_entry(
-            life + music, life[0].link, set(), ["life"], "", 0
+            life + food, life[0].link, set(), ["life"], "", 0
         )
         assert nxt.categories == ["life"] and nxt.link != life[0].link
 
@@ -523,12 +523,12 @@ def test_pick_staying_in_a_category_stays(app_module, monkeypatch):
 def test_pick_leaving_falls_back_when_every_other_category_is_seen(
     app_module, monkeypatch
 ):
-    life, music = _life_and_music()
-    seen = {app_module._hash_url(e.link) for e in music}
+    life, food = _life_and_food()
+    seen = {app_module._hash_url(e.link) for e in food}
     _force_roll(monkeypatch, app_module, LEAVE_ROLL)
     for _ in range(50):
         nxt = app_module._pick_next_entry(
-            life + music, life[0].link, seen, ["life"], "", 0
+            life + food, life[0].link, seen, ["life"], "", 0
         )
         assert nxt.categories == ["life"] and nxt.link != life[0].link
 
@@ -536,8 +536,8 @@ def test_pick_leaving_falls_back_when_every_other_category_is_seen(
 def test_pick_recycles_without_repeating_current_when_all_seen(
     app_module, monkeypatch
 ):
-    life, music = _life_and_music()
-    cache = life + music
+    life, food = _life_and_food()
+    cache = life + food
     seen = {app_module._hash_url(e.link) for e in cache}
     for roll in (LIKED_ROLL, STAY_ROLL, LEAVE_ROLL):
         _force_roll(monkeypatch, app_module, roll)

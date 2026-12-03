@@ -19,7 +19,7 @@ ATOM = """<?xml version="1.0" encoding="utf-8"?>
 </feed>"""
 
 # Slugs the classifier gained after the app first shipped its topic list.
-ADDED_SLUGS = ["education", "work", "design", "books", "music", "screen", "links"]
+ADDED_SLUGS = ["education", "work", "design", "links"]
 
 
 @pytest.mark.parametrize("slug", ADDED_SLUGS)
@@ -54,7 +54,7 @@ def test_merged_society_tag_is_ingested_as_politics(app_module, monkeypatch):
     assert post.categories == ["politics"]
 
 
-@pytest.mark.parametrize("slug", ["culture", "sports", "society"])
+@pytest.mark.parametrize("slug", ["sports", "society"])
 def test_removed_topic_is_not_offered(client, app_module, slug):
     # The classifier no longer emits these, so a menu entry would stay empty.
     assert slug not in app_module.CATEGORIES

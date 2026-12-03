@@ -173,27 +173,11 @@ CATEGORIES = OrderedDict(
             ),
         ),
         (
-            "books",
+            "culture",
             (
-                "Books & Reading",
-                "Book reviews · novels · reading logs · comics · manga",
-                "\U0001f4da",
-            ),
-        ),
-        (
-            "music",
-            (
-                "Music",
-                "Albums · songs · artists · playlists · concerts",
-                "\U0001f3b5",
-            ),
-        ),
-        (
-            "screen",
-            (
-                "Film & TV",
-                "Movies · TV series · reviews · animation · theater",
-                "\U0001f3ac",
+                "Pop Culture",
+                "Film · TV · music · books · comics",
+                "🎭",
             ),
         ),
         (
@@ -305,9 +289,7 @@ CATEGORY_GROUPS = OrderedDict(
                 "humanities",
                 "retro",
                 "photography",
-                "books",
-                "music",
-                "screen",
+                "culture",
                 "gaming",
             ],
         ),
