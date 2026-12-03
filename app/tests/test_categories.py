@@ -19,7 +19,7 @@ ATOM = """<?xml version="1.0" encoding="utf-8"?>
 </feed>"""
 
 # Slugs the classifier gained after the app first shipped its topic list.
-ADDED_SLUGS = ["education", "work", "sports", "design"]
+ADDED_SLUGS = ["education", "work", "design", "books", "music", "screen", "links"]
 
 
 @pytest.mark.parametrize("slug", ADDED_SLUGS)
@@ -41,9 +41,31 @@ def test_added_topic_is_browsable_from_the_topics_menu(client, app_module, slug)
     assert f"?cat={slug}" in html
 
 
+def test_merged_society_tag_is_ingested_as_politics(app_module, monkeypatch):
+    # The classifier folded "society" into "politics"; a feed built before
+    # that still carries the old slug.
+    resp = SimpleNamespace(
+        content=ATOM.format(slug="society").encode(), raise_for_status=lambda: None
+    )
+    monkeypatch.setattr(app_module.requests, "get", lambda *a, **k: resp)
+    monkeypatch.setattr(app_module, "_is_embeddable", lambda link: True)
+
+    [post] = app_module.update_entries("https://feed.example/?nso")
+    assert post.categories == ["politics"]
+
+
+@pytest.mark.parametrize("slug", ["culture", "sports", "society"])
+def test_removed_topic_is_not_offered(client, app_module, slug):
+    # The classifier no longer emits these, so a menu entry would stay empty.
+    assert slug not in app_module.CATEGORIES
+    html = client.get("/", follow_redirects=True).get_data(as_text=True)
+    assert f"?cat={slug}" not in html
+
+
 def test_topic_groups_fill_their_two_column_rows(app_module):
     # The Topics menu is a two-column grid; an odd group leaves a hole at the
-    # end of its last row. "Other" holds only the conditional Uncategorized.
+    # end of its last row. "Other" holds Links and the conditional
+    # Uncategorized.
     for name, slugs in app_module.CATEGORY_GROUPS.items():
         if name != "Other":
             assert len(slugs) % 2 == 0, name

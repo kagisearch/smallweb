@@ -173,34 +173,42 @@ CATEGORIES = OrderedDict(
             ),
         ),
         (
-            "culture",
+            "books",
             (
-                "Pop Culture",
-                "Film · TV · music · books · comics",
-                "🎭",
+                "Books & Reading",
+                "Book reviews · novels · reading logs · comics · manga",
+                "\U0001f4da",
+            ),
+        ),
+        (
+            "music",
+            (
+                "Music",
+                "Albums · songs · artists · playlists · concerts",
+                "\U0001f3b5",
+            ),
+        ),
+        (
+            "screen",
+            (
+                "Film & TV",
+                "Movies · TV series · reviews · animation · theater",
+                "\U0001f3ac",
             ),
         ),
         (
             "gaming",
             (
-                "Gaming",
-                "Video games · game dev · modding · interactive fiction",
+                "Games",
+                "Video games · board games · tabletop RPGs · game dev",
                 "🕹️",
-            ),
-        ),
-        (
-            "sports",
-            (
-                "Sports",
-                "Football · motor racing · basketball · match reports · previews",
-                "\U0001f3c6",
             ),
         ),
         (
             "politics",
             (
-                "Politics",
-                "Government · legislation · international relations",
+                "Politics & Society",
+                "Government · legislation · world affairs · civil rights",
                 "🎤",
             ),
         ),
@@ -210,14 +218,6 @@ CATEGORIES = OrderedDict(
                 "Economy",
                 "Markets · finance · labor economics · trade · analysis",
                 "🎲",
-            ),
-        ),
-        (
-            "society",
-            (
-                "Society",
-                "Discrimination · civil rights · social structure",
-                "👥",
             ),
         ),
         (
@@ -232,7 +232,7 @@ CATEGORIES = OrderedDict(
             "life",
             (
                 "Life & Personal",
-                "Diary · weeknotes · parenting · pets · link roundups",
+                "Diary · weeknotes · monthly recaps · parenting · pets",
                 "☀️",
             ),
         ),
@@ -258,6 +258,14 @@ CATEGORIES = OrderedDict(
                 "Health & Fitness",
                 "Fitness · nutrition · mental health · longevity",
                 "🏃",
+            ),
+        ),
+        (
+            "links",
+            (
+                "Links & Roundups",
+                "Link roundups · bookmarks · reading lists",
+                "\U0001f517",
             ),
         ),
         (
@@ -297,14 +305,15 @@ CATEGORY_GROUPS = OrderedDict(
                 "humanities",
                 "retro",
                 "photography",
-                "culture",
+                "books",
+                "music",
+                "screen",
                 "gaming",
             ],
         ),
         (
             "Life & World",
             [
-                "society",
                 "life",
                 "food",
                 "travel",
@@ -313,15 +322,14 @@ CATEGORY_GROUPS = OrderedDict(
                 "education",
                 "work",
                 "health",
-                "sports",
             ],
         ),
-        ("Other", ["uncategorized"]),
+        ("Other", ["links", "uncategorized"]),
     ]
 )
 
 # Remap legacy category slugs from the feed API
-CATEGORY_REMAP = {"sysadmin": "infra", "security": "infra"}
+CATEGORY_REMAP = {"sysadmin": "infra", "security": "infra", "society": "politics"}
 
 liked_feed = None  # Initialize the variable to store the liked Atom feed
 opml_cache = None  # will hold generated OPML xml
