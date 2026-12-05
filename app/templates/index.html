@@ -148,9 +148,8 @@
           <div class="category-dropdown" id="catDropdown" role="listbox" aria-label="Topic categories">
             <div class="cat-columns">
             {% for group_name, slugs in category_groups.items() %}
-              {% if slugs != ['uncategorized'] or category_counts.get('uncategorized', 0) %}
+              <div class="cat-group{% if loop.last %} cat-group-wide{% endif %}">
               <div class="cat-group-label">{{ group_name }}</div>
-              {% endif %}
               {% for slug in slugs %}
                 {% if slug != 'uncategorized' or category_counts.get('uncategorized', 0) %}
                 {% set cat = categories[slug] %}
@@ -165,6 +164,7 @@
                 </div>
                 {% endif %}
               {% endfor %}
+              </div>
             {% endfor %}
             </div>
           </div>
