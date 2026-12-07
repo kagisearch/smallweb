@@ -1,4 +1,3 @@
-
 http://0x80.pl/feed.xml
 http://200sc.dev/index.xml
 http://3d.laboratorium.net/feed.xml
@@ -303,7 +302,6 @@ http://feeds.fosketts.net/StephenFoskettPackRat_Apple
 http://feeds.haacked.com/haacked
 http://feeds.scottmuc.com/scottmucblog
 http://feeds.ssokolow.com/ssokolow_blog
-http://feeds.the-ebook-reader.com/feedburner/cmWU
 http://feeds.tnl.net/tnlnet
 http://feeds2.feedburner.com/chadaustin
 http://feeds2.feedburner.com/Geekabyte
@@ -929,6 +927,7 @@ http://www.pmonta.com/feeds/all.atom.xml
 http://www.pmstudios.biz/wordpress2/feed/
 http://www.popolony2k.com.br/feed/
 http://www.potatofi.com/feed.xml
+http://www.pressplaygaming.net/articles?format=rss
 http://www.rabbitfarm.com/cgi-bin/blosxom/index.rss
 http://www.ravnskov.nu/feed/
 http://www.rawillumination.net/feeds/posts/default
@@ -2507,6 +2506,7 @@ https://allthehubbub.bearblog.dev/feed/
 https://allthepages.org/feed
 https://allthingsabidedeternally.com/feed/
 https://allthingscloud.net/rss.xml
+https://allthingscyberspace.com/feed/
 https://allthingsembedded.com/index.xml
 https://allthingssmitty.com/atom.xml
 https://allthoughts.me/feed/
@@ -3057,6 +3057,7 @@ https://aneeshdurg.me/feed.xml
 https://aneeshsathe.com/index.xml
 https://aneesiqbal.ai/rss.xml
 https://anekstein.com/atom
+https://anelementalshift.com/feed/
 https://anelki.net/index.xml
 https://anemos.sh/blog/atom.xml
 https://anemowing.bearblog.dev/atom.xml
@@ -3343,6 +3344,7 @@ https://apaydin.bearblog.dev/atom.xml
 https://apbsal.blogspot.com/feeds/posts/default
 https://apeatling.com/feed/
 https://apeatling.com/feed/atom/
+https://apennings.com/feed/atom/
 https://apenwarr.ca/log/rss.php
 https://aperture.bearblog.dev/feed/
 https://apfelhammer.de/index.xml
@@ -4881,6 +4883,7 @@ https://bigeatie.com/index.xml
 https://bigfastblog.com/rss.xml
 https://biggieblog.com/feed/
 https://biggujo.com/index.xml
+https://bigishdata.com/rss.xml
 https://bigjakeblog.mightydudes.org/feed/
 https://bigl.es/rss/
 https://bigmacadmin.wordpress.com/feed/
@@ -5000,6 +5003,7 @@ https://bitsplitting.org/feed/
 https://bitsrc.org/blog/index.xml
 https://bitstampede.com/feed/
 https://bitstorm.org/weblog/rss.xml
+https://bittencourt.net/en/feed.xml
 https://bittersweetblog.com/feed/
 https://bittich.be/index.xml
 https://bitworking.org/news/feed/
@@ -7288,6 +7292,7 @@ https://blog.szypowi.cz/index.xml
 https://blog.taadeem.net/atom.xml
 https://blog.taadeem.net/rss.xml
 https://blog.tadzik.net/index.xml
+https://blog.tahquechi.com/feed/
 https://blog.tangrs.id.au/feed.xml
 https://blog.tansu.io/feed.xml
 https://blog.tanyakhovanova.com/feed/
@@ -8059,6 +8064,7 @@ https://braveandboldlost.blogspot.com/feeds/posts/default
 https://bravelocation.com/rss.xml
 https://braw.dev/index.xml
 https://brazilinbeta.com/feed/
+https://brbgg.com/rss/
 https://brd.mn/rss.xml
 https://bread80.com/feed
 https://breadbox64.com/feed/atom/
@@ -8376,7 +8382,9 @@ https://btxx.org/index.rss
 https://buanasalf.com/index.xml
 https://bubbaone.blogspot.com/feeds/posts/default
 https://bubbled.from.loss.dev/feed.xml
+https://bubblegum.girlonthemoon.xyz/articles.xml
 https://bubelov.com/index.xml
+https://bubzrugz.blogspot.com/feeds/posts/default
 https://buchanan.one/rss.xml
 https://buchh.org/index.xml
 https://buckenhofer.com/feed/
@@ -10544,6 +10552,7 @@ https://current.workingdirectory.net/index.xml
 https://curryguinncspb.github.io/feed
 https://cursedmanufactorum.wordpress.com/feed/
 https://curt-rice.com/feed/
+https://curtisjones.com/rss/
 https://curtismchale.ca/feed
 https://curtispoe.org/blog.rss
 https://curtmerrill.com/blog/feed/
@@ -10981,6 +10990,7 @@ https://danott.website/feed.xml
 https://danp.net/atom.xml
 https://danpalmer-me.pages.dev/rss.xml
 https://danpalmer.me/rss.xml
+https://danpandrea.com/feed/
 https://danpker.com/index.xml
 https://danq.me/feed/atom/
 https://danrh.net/feed.xml
@@ -12192,6 +12202,7 @@ https://dmonn.com/feed.xml
 https://dmoren.com/feed/
 https://dmpdump.github.io/feed.xml
 https://dmpop.xyz/rss.php
+https://dms.bearblog.dev/feed/
 https://dmswart.com/feed/
 https://dmtopolog.com/feed.xml
 https://dmxrob.net/feed/
@@ -12436,6 +12447,7 @@ https://drac.at/posts/atom.xml
 https://drach.uk/index.xml
 https://dracoblue.net/rss.xml
 https://dracos.co.uk/feed/
+https://draft.caps.is/posts/index.xml
 https://draftdump.bearblog.dev/feed/
 https://draftnone.bearblog.dev/feed/
 https://draftoutloud.bearblog.dev/atom.xml
@@ -12815,6 +12827,7 @@ https://earth.hoyd.net/feed/
 https://earth.hoyd.net/feed/atom/
 https://earthbelost.me/index.xml
 https://earthbound.report/feed/
+https://earthclank.games/feed/
 https://earthly-delights.net/feed/feed.xml
 https://earthscentedthoughts.bearblog.dev/feed/
 https://earthsciencesociety.com/feed/
@@ -14246,6 +14259,7 @@ https://fidget-spinner.github.io/feed
 https://fidget-spinner.github.io/feed.xml
 https://fidgetcube.dev/feed
 https://fiedzia.blogspot.com/feeds/posts/default
+https://fieldmappings.com/rss.xml
 https://fieldnotesandfleamarkets.bearblog.dev/feed/
 https://fieldnotesfromalife.bearblog.dev/feed/
 https://fieldquestions.com/feed/
@@ -17211,6 +17225,7 @@ https://idiotz.nl/feed/
 https://idle.news/feed.xml
 https://idle.nprescott.com/feed.atom
 https://idlecartulary.com/feed/
+https://idleheart.bearblog.dev/feed/
 https://idlemachines.co.uk/feed.xml
 https://idlestatus.com/feed/
 https://idlewords.com/index.xml
@@ -18140,6 +18155,7 @@ https://jamesachambers.com/feed/
 https://jamesadam.me/rss.xml
 https://jamesaimonetti.com/rss.xml
 https://jamesalvarez.co.uk/index.xml
+https://jamesandjess.uk/feed/
 https://jamesbacarro.com/feed
 https://jamesbaker.uk/atom/
 https://jamesboldin.com/feed/
@@ -20083,6 +20099,7 @@ https://kannan.bearblog.dev/atom.xml
 https://kantahayashiai.github.io/rss.xml
 https://kanthi.io/feed.xml
 https://kanyilmaz.me/feed
+https://kaos.bearblog.dev/feed/
 https://kaplich.me/blog/rss.xml
 https://kapowskireads.wordpress.com/feed/
 https://kapsulo.space/atom/
@@ -21180,6 +21197,7 @@ https://laraisabelle.bearblog.dev/feed/
 https://larakelley.com/feed.xml
 https://larawillard.com/feed/
 https://lardel.li/feeds/all.atom.xml
+https://largeburrito.bearblog.dev/feed/
 https://largedatabank.com/index.xml
 https://largeheartedboy.com/feed/
 https://larkfarm.com/feed.xml
@@ -21676,6 +21694,7 @@ https://lilymeow.ing/feed.xml
 https://lilyray.nyc/feed/
 https://lilysthings.org/blog/rss.xml
 https://liman.io/blog/feed
+https://limascloud.com/feed/
 https://limbenjamin.com/feeds/all.atom.xml
 https://liminallogs.bearblog.dev/feed/
 https://limited.systems/atom.xml
@@ -23161,6 +23180,7 @@ https://matisyahu.blog/feed/
 https://matklad.github.io/feed.xml
 https://matloff.wordpress.com/feed/
 https://matloka.com/feed.xml
+https://matmati.dev/rss.xml
 https://matousstieber.wordpress.com/feed/
 https://matpitka.blogspot.com/feeds/posts/default
 https://matradomski.com/index.xml
@@ -23943,6 +23963,7 @@ https://michaelguth.com/?feed=atom
 https://michaelguth.com/?feed=rss2
 https://michaelharley.net/feed.xml
 https://michaelharrison.org.uk/feed/
+https://michaelharvey.bearblog.dev/feed/
 https://michaelheap.com/rss
 https://michaelhebblethwaite.com/index.xml
 https://michaelhly.bearblog.dev/feed/
@@ -24122,6 +24143,7 @@ https://mike632t.wordpress.com/feed/
 https://mikeaparicio.com/feed.xml
 https://mikeball.info/index.xml
 https://mikebell.io/index.xml
+https://mikebennettphoto.com/feed/
 https://mikebian.co/feed/
 https://mikebifulco.com/rss.xml
 https://mikebroberts.com/feed
@@ -24403,6 +24425,7 @@ https://mkirschenbaum.wordpress.com/feed/
 https://mko.re/feed.xml
 https://mkonrad.net/rss.xml
 https://mkozak.pl/rss/
+https://mkpr.dev/rss.xml
 https://mksg.lu/feed.xml
 https://mkultra.monster/feed.xml
 https://mkumm.com/rss.xml
@@ -25221,6 +25244,7 @@ https://natemoo.re/rss.xml
 https://nateshoffner.com/feed.xml
 https://natestraub.github.io/feed.xml
 https://nateware.com/feed
+https://natewooding.com/feed.xml
 https://nathan-ellison.com/index.xml
 https://nathan-kim.org/feed
 https://nathan-long.com/feed/feed.xml
@@ -25318,6 +25342,7 @@ https://ne555.io/index.xml
 https://neacsu.net/index.xml
 https://nealdtaylor.com/feed/
 https://nealmueller.com/feed/
+https://nealsfeels.com/feed/
 https://nealshyam.com/feed.xml
 https://near.blog/feed/
 https://nearlylegal.co.uk/feed/
@@ -25418,6 +25443,7 @@ https://neonaut.neocities.org/feed.atom
 https://neonrocket.com/feed/
 https://neopragma.com/feed/
 https://neorattz.tumblr.com/rss
+https://neospe.github.io/index.xml
 https://neostephenism.bearblog.dev/feed/
 https://neosynth.net/rss.xml
 https://neotoma.site/index.xml
@@ -25506,6 +25532,7 @@ https://neutronbytes.com/feed/atom/
 https://neuviemeporte.github.io/feed.xml
 https://nevalalee.wordpress.com/feed/
 https://nevardmedia.blogspot.com/atom.xml
+https://never.bearblog.dev/feed/
 https://neverimitate.wordpress.com/feed/
 https://neverready.app/rss.xml
 https://nevillemthw.bearblog.dev/feed/
@@ -25544,6 +25571,7 @@ https://newsfrompoems.bearblog.dev/feed/
 https://newsletter.bijanstephen.blog/rss/
 https://newsome.org/feed/
 https://newton.cx/~peter/rss.xml
+https://newtrick.blog/rss.xml
 https://newty.dev/rss.xml
 https://newvick.com/rss.xml
 https://newwinds.cc/feed/
@@ -25812,6 +25840,7 @@ https://nimish.ch/feed.xml
 https://nimitbhardwaj.github.io/rss.xml
 https://nimmieamee.bearblog.dev/feed/
 https://nimrod.blog/index.xml
+https://nina-imprecisely.bearblog.dev/feed/
 https://nina.recipes/feed/
 https://ninad.pundaliks.in/feed.xml
 https://ninadpathak.com/feed.xml
@@ -27569,6 +27598,7 @@ https://peoplevsarbuckle.com/feed/
 https://pepelsbey.dev/feed
 https://pepicrft.me/blog/atom.xml
 https://pepijndevos.nl/feed.xml
+https://peppaking8.github.io/feed.xml
 https://peppe8o.com/feed/
 https://peppesilletti.io/rss.xml
 https://perambulatoryramblings.blogspot.com/feeds/posts/default
@@ -30238,6 +30268,7 @@ https://rpadovani.com/feed
 https://rpallas.xyz/feed.xml
 https://rpbouman.blogspot.com/feeds/posts/default
 https://rpc3.dev/rss.xml
+https://rpec.net/feed/
 https://rpep.dev/index.xml
 https://rpgbdsm.bearblog.dev/atom.xml
 https://rpgideas.com/blog/feed/
@@ -31699,6 +31730,7 @@ https://shimin.io/rss.xml
 https://shimmerpixel.blogspot.com/feeds/posts/default
 https://shimweasel.com/feed.xml
 https://shinglyu.com/feed.xml
+https://shiny.bearblog.dev/feed/
 https://shinyoitsu0312.bearblog.dev/feed/
 https://shinyzhu.com/index.xml
 https://shipalreadysunk.wordpress.com/feed/atom/
@@ -32260,6 +32292,7 @@ https://smallspace.bearblog.dev/feed/?type=rss
 https://smallsustainablenotes.bearblog.dev/feed/
 https://smallthingsmostly.me/feed.rss
 https://smallthingssql.com/rss.xml
+https://smallwebguides.com/feed.xml
 https://smallworkshop.co.uk/rss/
 https://smarimccarthy.is/index.xml
 https://smarmelling.com/feed.xml
@@ -32799,6 +32832,7 @@ https://staffordwilliams.com/blog/feed.xml
 https://stafwag.github.io/blog/atom.xml
 https://stage-write.ghost.io/rss/
 https://stainedglassattitudes.com/feed/
+https://staircasewit.bearblog.dev/feed/
 https://stal.blogspot.com/feeds/posts/default
 https://stalereference.com/index.xml
 https://stallman.org/rss/rss.xml
@@ -33297,6 +33331,7 @@ https://suidpit.sh/feed.xml
 https://sujithjay.com/atom.xml
 https://sukhbinder.wordpress.com/feed/
 https://sulfur.ink/atom/
+https://suliqyre.com/index.xml
 https://sull1van.com/feed.xml
 https://sulluzzu.blot.im/feed.rss
 https://sulmanweb.com/rss.xml
@@ -33375,6 +33410,7 @@ https://supun.io/feed
 https://suraj.io/index.xml
 https://suranyami.com/feed/
 https://surasshu.com/feed
+https://surendra.qzz.io/feed
 https://sureshemre.wordpress.com/feed/
 https://sureshs65music.blogspot.com/feeds/posts/default
 https://surfingcomplexity.blog/feed/
@@ -33575,6 +33611,7 @@ https://systemstack.dev/index.xml
 https://systemtalk.org/index.xml
 https://syswraith.com/blog/index.xml
 https://syumiies.bearblog.dev/feed/
+https://sz97.bearblog.dev/feed/
 https://szafranek.net/feed/atom/
 https://szarnyasg.org/index.xml
 https://szeitlin.github.io/index.xml
@@ -36794,6 +36831,7 @@ https://vladiliescu.net/index.xml
 https://vladimirgorej.com/feed.xml
 https://vladimirslav.com/feed/
 https://vladkens.cc/atom.xml
+https://vladkens.me/atom.xml
 https://vladmihalcea.com/feed/
 https://vladris.com/blog/rss.xml
 https://vladsavinov.com/index.xml
@@ -37170,6 +37208,7 @@ https://wendyness.blog/feed/
 https://wendyperron.com/feed/
 https://wendyworn.blogspot.com/feeds/posts/default
 https://wenhaochai.com/feed.xml
+https://weofodthignen.dreamwidth.org/data/atom
 https://werd.io/rss/
 https://werkbank.dev/atom.xml
 https://wersdoerfer.de/blogs/ephes_blog/feed/rss.xml
@@ -40536,6 +40575,7 @@ https://www.interfere.nl/atom/
 https://www.interfluidity.com/feed
 https://www.internets.com/rss/
 https://www.inthemargins.ca/feed.rss
+https://www.inthepillowfort.com/feed.xml
 https://www.intranets-talk.com/index.xml
 https://www.introvertedreader.com/feed/
 https://www.inversecondemnation.com/feed
@@ -44788,6 +44828,7 @@ https://xyquadrat.ch/atom.xml
 https://xyzzyzzyzx.xyz/feed.xml
 https://y.tsutsumi.io/feed/index.xml
 https://y9san9.me/index.xml
+https://ya.bearblog.dev/feed/
 https://yaacoub.github.io/feed.xml
 https://yaaics.blogspot.com/feeds/posts/default
 https://yabirgb.com/posts/atom.xml
@@ -44958,6 +44999,7 @@ https://yohann.io/atom/
 https://yohei.codes/feed.xml
 https://yohei.me/feed.xml
 https://yoheinakajima.com/feed/
+https://yoink.bearblog.dev/feed/
 https://yokolet.com/feed
 https://yokota.blog/feed/
 https://yoloai.dev/index.xml
@@ -45149,6 +45191,7 @@ https://zaydiscool777.github.io/feed.rss
 https://zayenz.se/rss.xml
 https://zaynar.co.uk/atom.xml
 https://zazolabs.com/index.xml
+https://zbigniew.me/rss.xml
 https://zbruceli.org/rss.xml
 https://zcs.me/rss/feed.xml
 https://zderadicka.eu/feed/
