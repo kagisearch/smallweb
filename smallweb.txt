@@ -445,6 +445,7 @@ http://kriyative.github.io/rss.xml
 http://kto.so/index.xml
 http://kuanbutts.com/feed.xml
 http://kuchaev.com/feed.xml
+http://kweyjibo.com/index.xml
 http://labrigger.com/blog/feed/
 http://lambdanaut.com/atom.xml
 http://langster1980.blogspot.com/atom.xml
@@ -494,6 +495,7 @@ http://marty-green.blogspot.com/feeds/posts/default
 http://mastersinvest.com/newblog?format=rss
 http://mathematicalgemstones.com/feed.xml
 http://mathfour.com/feed/
+https://mattlakeman.org/feed/
 http://maurycyz.com/index.xml
 http://mays.co/rss.xml
 http://mcld.co.uk/blog/feeds/mcld_blog.rss
@@ -597,6 +599,7 @@ http://profgarrett.com/feed/
 http://ptspts.blogspot.com/atom.xml
 http://pyright.blogspot.com/feeds/posts/default?alt=rss
 http://q-funk.blogspot.com/atom.xml
+https://qali.net/atom.xml
 http://qtandeverything.blogspot.com/atom.xml
 http://queenofspainblog.com/feed/
 http://questingblog.com/feed/
@@ -655,6 +658,7 @@ http://shanekirk.com/feed/
 http://shanelabs.com/blog/feed/
 http://shaw.wtf/feed.xml
 http://shikharsachdev.com/feed/
+https://shkspr.mobi/blog/feed/atom/
 http://shotgundentist.com/blog/feed/
 http://shtanton.com/rss.xml
 http://shtanton.xyz/rss.xml
@@ -1528,7 +1532,7 @@ https://acelpb.com/feed.xml
 https://acepace.net/feed.xml
 https://acesounderglass.com/feed/
 https://acevf.com/feed/
-https://acgt.me/feed
+https://acgt.me/posts_feed
 https://achairinthevoid.bearblog.dev/feed/
 https://achalmersblog.com/feed/
 https://achanda.dev/index.xml
@@ -3788,6 +3792,7 @@ https://arturgruchala.com/rss/
 https://arturkesik.com/rss.xml
 https://arturoduran.com/feed/
 https://artursepp.com/feed/
+https://artvsentropy.wordpress.com/feed/
 https://arul-unfiltered.neocities.org/index.xml
 https://arun-akk.blogspot.com/feeds/posts/default
 https://arun.chagantys.org/index.xml
@@ -4593,6 +4598,7 @@ https://bdralyuk.wordpress.com/feed/
 https://bdrouvot.github.io/feed.xml
 https://bdvorak.com/rss.xml
 https://bdwm.be/feed/
+https://be-far.com/index.xml
 https://be7a.de/atom.xml
 https://beabetterdev.com/feed/
 https://beable.bearblog.dev/feed/
@@ -15712,6 +15718,7 @@ https://garciamedia.com/feed/atom/
 https://garciat.com/posts.rss
 https://garden.amcampbell.xyz/index.xml
 https://garden.azl.au/index.xml
+https://garden.bencuan.me/index.xml
 https://garden.bradwoods.io/rss.xml
 https://garden.briancher.in/feed.xml
 https://garden.maryseph.com/feed/
@@ -21228,6 +21235,7 @@ https://keita.blog/feed.xml
 https://keith.gaughan.ie/feeds/all.xml
 https://keith.is/feed.xml
 https://keithamcgowan.blogspot.com/feeds/posts/default
+https://keithbradnam.com/posts_feed
 https://keithbrooke.wordpress.com/feed/
 https://keithbrown.com/feed/atom/
 https://keithburgun.net/feed/atom/
@@ -26952,6 +26960,7 @@ https://nihilok.github.io/atom
 https://niila.fi/en.xml
 https://nijdhackr.lol/feed/
 https://niji.webs.me/rss.xml
+https://nijomu.com/feed/
 https://nik.art/feed/
 https://nik.digital/rss.xml
 https://nik.me/feed.xml
@@ -32264,6 +32273,7 @@ https://sanj.ink/feed.xml
 https://sanjanah.wordpress.com/feed/
 https://sanjaynair.me/feed
 https://sanjayregmi.com/index.xml
+https://sanjeedm.com/index.xml
 https://sanjit.me/feed/
 https://sanju.sh/rss.xml
 https://sankalp.bearblog.dev/feed/
@@ -43021,7 +43031,6 @@ https://www.kedronrhodes.com/feed.xml
 https://www.keenformatics.com/feed.xml
 https://www.keepyourpowderdry.co.uk/feeds/posts/default
 https://www.keirarathbone.com/blog?format=rss
-https://www.keithbradnam.com/blog?format=rss
 https://www.keithcirkel.co.uk/feed.xml
 https://www.keithdonegan.com/feed/atom/
 https://www.keithwatanabe.net/feed/
